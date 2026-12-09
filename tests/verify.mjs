@@ -345,9 +345,15 @@ for (const [width, height, top, right, bottom, left] of [[440, 956, 62, 0, 34, 0
   dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
   const next = (await (${waitForPhoto})('hearted-01.webp')).src !== tile.querySelector('img').src.replace('-thumb.webp', '.webp');
   dialog.querySelector('.lightbox-close').click();
+  const closed = !dialog.open;
+  const focus = document.activeElement === tile;
+  buttons[3].click();
+  const widePhoto = await (${waitForPhoto})('hearted-04.webp');
+  const compact = widePhoto.getBoundingClientRect().top - dialog.querySelector('.lightbox-toolbar').getBoundingClientRect().bottom <= 24;
+  dialog.querySelector('.lightbox-close').click();
   const bounds = tile.getBoundingClientRect();
   return {
-    original, next, sharp, controlsFit, closed: !dialog.open, focus: document.activeElement === tile,
+    original, next, sharp, controlsFit, closed, focus, compact,
     fits: document.documentElement.scrollWidth === innerWidth && bounds.left >= 0 &&
       bounds.right <= innerWidth && bounds.bottom <= document.querySelector('.memories').getBoundingClientRect().bottom
   };

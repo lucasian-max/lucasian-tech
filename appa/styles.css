@@ -650,7 +650,7 @@ h2 {
 
 @media (max-width: 760px) and (min-height: 300px), (any-pointer: coarse) and (min-height: 300px) {
   .lightbox {
-    height: auto;
+    height: fit-content;
     max-height: calc(94dvh - var(--safe-top) - var(--safe-bottom));
   }
   .lightbox[open] {
