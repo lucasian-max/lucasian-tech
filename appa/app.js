@@ -29,8 +29,6 @@ document.querySelectorAll("[data-split]").forEach((line) => {
 
 const hero = document.querySelector(".hero");
 const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
-const mobileLayout = matchMedia("(max-width: 760px)");
-const shortViewport = matchMedia("(max-height: 600px)");
 function replay() {
   hero.classList.remove("animate");
   // Restart the CSS entrance without adding another animation or event listener.
@@ -41,40 +39,40 @@ document.querySelector(".replay").addEventListener("click", replay);
 replay();
 
 const wall = document.querySelector("#photo-wall");
-memories.forEach((memory, index) => {
+function addPhotoTile(memory, index, tileIndex) {
   const figure = document.createElement("figure");
   figure.className = "memory";
+  figure.style.setProperty("--tilt", `${[-1.4, 0.8, -0.6, 1.5, 0][tileIndex % 5]}deg`);
   const button = document.createElement("button");
   button.className = "photo-button";
   button.type = "button";
   button.setAttribute(
     "aria-label",
-    `Look closer: ${memory.caption}, ${memory.dateLabel}${memory.sample ? " (sample photo and date)" : ""}`,
+    `Look closer: ${memory.caption}, ${memory.dateLabel}`,
   );
   const img = document.createElement("img");
-  img.src = memory.src;
+  img.src = memory.thumb;
   img.alt = memory.alt;
-  img.width = 1000;
-  img.height = 700;
   img.loading = "lazy";
   img.decoding = "async";
   img.style.objectPosition = memory.position ?? "center";
   button.append(img);
   button.addEventListener("click", () => openPhoto(index));
   const caption = document.createElement("figcaption");
-  const label = document.createElement("span");
-  label.className = "memory-caption";
-  label.textContent = memory.caption;
   const date = document.createElement("time");
   date.dateTime = memory.date;
   date.textContent = memory.dateLabel;
-  caption.append(label, date);
+  caption.append(date);
   figure.append(button, caption);
   wall.append(figure);
-});
-document.querySelector(".sample-note").hidden = !memories.some(
-  (memory) => memory.sample,
-);
+}
+const wallPasses = 6;
+for (let pass = 0; pass < wallPasses; pass++) {
+  memories.forEach((_, slot) => {
+    const index = (slot + pass * 7) % memories.length;
+    addPhotoTile(memories[index], index, pass * memories.length + slot);
+  });
+}
 
 document.querySelector("#salutation").textContent = letter.salutation;
 document.querySelector("#letter-closing").textContent = letter.closing;
@@ -101,7 +99,7 @@ function showPhoto(index) {
   img.src = memory.src;
   img.alt = memory.alt;
   document.querySelector("#lightbox-caption").textContent =
-    `${memory.caption} · ${memory.dateLabel}${memory.sample ? " · Sample photo & date" : ""}`;
+    `${memory.caption} · ${memory.dateLabel}`;
   document.querySelector("#lightbox-count").textContent =
     `${String(currentPhoto + 1).padStart(2, "0")} / ${String(memories.length).padStart(2, "0")}`;
 }
@@ -138,19 +136,14 @@ dialog.addEventListener("keydown", (event) => {
 });
 
 // Native scrolling, one scheduled frame per scroll event, transforms only.
-// The wall finishes assembling at 45% and stays still for the rest of the pin.
-const cards = [...document.querySelectorAll(".memory")];
 const letters = [...document.querySelectorAll(".letter-motion")];
-const memorySection = document.querySelector(".memories");
-const scene = document.querySelector(".wall-scene");
 const clamp = (value) => Math.max(0, Math.min(1, value));
 let frame = 0;
 function renderScroll() {
   frame = 0;
   if (motionPreference.matches) {
-    [...cards, ...letters].forEach((item) => {
+    letters.forEach((item) => {
       item.style.transform = "";
-      item.style.opacity = "";
     });
     return;
   }
@@ -160,22 +153,6 @@ function renderScroll() {
     const spread = ((index % 8) - 3.5) * 15;
     item.style.transform = `translate3d(${spread * exit}px,${-exit * (40 + (index % 4) * 22)}px,0) rotate(${exit * (index % 2 ? 8 : -8)}deg)`;
   });
-  if (mobileLayout.matches || shortViewport.matches) {
-    cards.forEach((item) => {
-      item.style.transform = "";
-    });
-    return;
-  }
-  const bounds = memorySection.getBoundingClientRect();
-  const distance = Math.max(1, memorySection.offsetHeight - scene.offsetHeight);
-  const progress = clamp(-bounds.top / distance);
-  const assembly = 1 - Math.pow(1 - clamp(progress / 0.45), 3);
-  cards.forEach((item, index) => {
-    const remaining = 1 - assembly;
-    const x = ((index % 3) - 1) * 65;
-    const y = 70 + (index % 3) * 30;
-    item.style.transform = `translate3d(${x * remaining}px,${y * remaining}px,0) rotate(${(index % 2 ? 7 : -7) * remaining}deg) scale(${1 - 0.08 * remaining})`;
-  });
 }
 function scheduleScroll() {
   if (!frame) frame = requestAnimationFrame(renderScroll);
@@ -183,6 +160,4 @@ function scheduleScroll() {
 addEventListener("scroll", scheduleScroll, { passive: true });
 addEventListener("resize", scheduleScroll, { passive: true });
 motionPreference.addEventListener("change", scheduleScroll);
-mobileLayout.addEventListener("change", scheduleScroll);
-shortViewport.addEventListener("change", scheduleScroll);
 renderScroll();

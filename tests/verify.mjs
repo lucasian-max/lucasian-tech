@@ -19,6 +19,7 @@ const MIME = {
   ".svg": "image/svg+xml",
   ".png": "image/png",
   ".jpg": "image/jpeg",
+  ".webp": "image/webp",
   ".mp3": "audio/mpeg",
   ".woff2": "font/woff2",
   ".txt": "text/plain; charset=utf-8",
@@ -223,6 +224,59 @@ const mobileBounds = await evalJs(`(() => {
 })()`);
 ok("phone layout fits without sideways scroll", mobileBounds.left >= 0 && mobileBounds.right <= mobileBounds.vw + 2, JSON.stringify(mobileBounds));
 await shot("v3-mobile-home.png");
+
+await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false }, S);
+await send("Page.navigate", { url: `http://127.0.0.1:${HTTP_PORT}/appa/#memories` }, S);
+await sleep(1200);
+const wall = await evalJs(`(async () => {
+  const tiles = [...document.querySelectorAll('#photo-wall .memory')];
+  const photos = new Map(tiles.map(tile => [tile.querySelector('img').src, tile.querySelector('img')]));
+  for (const photo of photos.values()) photo.loading = 'eager';
+  const loaded = await Promise.allSettled([...photos.values()].map(photo => photo.decode()));
+  const dates = tiles.every(tile => {
+    const date = tile.querySelector('time');
+    return date?.getBoundingClientRect().height > 0 &&
+      new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+        .format(new Date(date.dateTime)) === date.textContent;
+  });
+  const lastDate = tiles.at(-1).querySelector('time').getBoundingClientRect();
+  return {
+    count: tiles.length,
+    unique: photos.size,
+    loaded: loaded.filter(photo => photo.status === 'fulfilled').length,
+    dates,
+    unclipped: lastDate.bottom <= document.querySelector('.memories').getBoundingClientRect().bottom
+  };
+})()`);
+ok("Appa wall has 90 visible-dated tiles backed by 15 loaded thumbnails",
+  wall.count === 90 && wall.unique === 15 && wall.loaded === 15 && wall.dates && wall.unclipped, JSON.stringify(wall));
+
+await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true }, S);
+const album = await evalJs(`(async () => {
+  const wall = document.querySelector('#photo-wall');
+  const buttons = [...wall.querySelectorAll('button')];
+  const tile = buttons.at(-1);
+  const date = tile.parentElement.querySelector('time');
+  const dialog = document.querySelector('.lightbox');
+  const photo = dialog.querySelector('img');
+  const count = dialog.querySelector('#lightbox-count');
+  tile.focus();
+  tile.click();
+  await photo.decode();
+  const original = photo.src === tile.querySelector('img').src.replace('-thumb.webp', '.webp') &&
+    dialog.querySelector('#lightbox-caption').textContent.endsWith(date.textContent) && count.textContent.endsWith('/ 15');
+  dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+  const next = photo.src !== tile.querySelector('img').src.replace('-thumb.webp', '.webp');
+  dialog.querySelector('.lightbox-close').click();
+  const dateBounds = date.getBoundingClientRect();
+  return {
+    original, next, closed: !dialog.open, focus: document.activeElement === tile,
+    fits: document.documentElement.scrollWidth === innerWidth && dateBounds.left >= 0 &&
+      dateBounds.right <= innerWidth && dateBounds.bottom <= document.querySelector('.memories').getBoundingClientRect().bottom
+  };
+})()`);
+ok("Appa mobile wall fits and repeat tiles open the full-size photo with unique-album navigation",
+  album.original && album.next && album.closed && album.focus && album.fits, JSON.stringify(album));
 
 ok("no console or page errors", consoleErrors.length === 0 && pageErrors.length === 0, JSON.stringify({ consoleErrors, pageErrors }));
 
