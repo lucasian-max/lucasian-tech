@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f2ecdf" />
+    <meta
+      name="description"
+      content="A little birthday card for Appa. A collection of moments, and a few words from me."
+    />
+    <title>Happy birthday, Appa.</title>
+    <link rel="icon" href="./assets/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./assets/icon-192.png" />
+    <link
+      rel="manifest"
+      href="./manifest.webmanifest"
+      crossorigin="use-credentials"
+    />
+    <link
+      rel="preload"
+      href="./assets/fonts/bricolage-bold.ttf"
+      as="font"
+      type="font/ttf"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="./assets/fonts/instrument-italic.ttf"
+      as="font"
+      type="font/ttf"
+      crossorigin
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#memories">Skip to the memories</a>
+    <header class="masthead">
+      <a class="wordmark" href="#card" aria-label="Back to the birthday card"
+        >for appa<span aria-hidden="true">✳</span></a
+      >
+      <nav aria-label="The birthday card">
+        <a href="#memories">The memories <span>01</span></a>
+        <a href="#letter">The letter <span>02</span></a>
+      </nav>
+      <span class="masthead-date" data-birthday>10 DECEMBER</span>
+    </header>
+
+    <main>
+      <section class="hero" id="card" aria-labelledby="greeting">
+        <div class="hero-topline">
+          <span>A LITTLE CELEBRATION</span><span>FOR A ONE-OF-A-KIND DAD</span>
+        </div>
+        <div class="hero-stage">
+          <span class="hero-star star-one" aria-hidden="true">✳</span>
+          <h1 id="greeting" aria-label="Happy birthday, Appa.">
+            <span class="hero-line happy" aria-hidden="true" data-split
+              >HAPPY</span
+            >
+            <span class="hero-line birthday" aria-hidden="true" data-split
+              >BIRTHDAY</span
+            >
+            <span class="hero-name" aria-hidden="true"
+              >Appa<span class="name-period">.</span></span
+            >
+          </h1>
+          <span class="hero-star star-two" aria-hidden="true">✳</span>
+          <span class="hero-note">With love,<br />from me to you.</span>
+          <button
+            class="replay"
+            type="button"
+            aria-label="Replay the birthday animation"
+          >
+            <span aria-hidden="true">↻</span> A little more joy
+          </button>
+        </div>
+        <div class="hero-bottomline">
+          <span>A CARD THAT KEEPS GOING.</span
+          ><a class="scroll-cue" href="#memories"
+            >SCROLL TO UNWRAP <span aria-hidden="true">↓</span></a
+          ><span data-birthday>10 DECEMBER</span>
+        </div>
+      </section>
+
+      <section class="memories" id="memories" aria-labelledby="memories-title">
+        <div class="wall-scene">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow">01 / THE MEMORIES</span>
+              <h2 id="memories-title">
+                The days.<br /><em>The little things.</em>
+              </h2>
+            </div>
+            <p>A few moments worth<br />holding on to.</p>
+          </div>
+          <p class="sample-note">
+            A PLACE FOR OUR PHOTOS <span>Sample images & dates for now</span>
+          </p>
+          <div class="photo-wall" id="photo-wall"></div>
+          <div class="wall-footer">
+            <span>EVERY PICTURE, A LITTLE STORY.</span
+            ><span
+              >TAKE YOUR TIME. <span aria-hidden="true">↗</span> TAP TO LOOK
+              CLOSER.</span
+            >
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="letter-section"
+        id="letter"
+        aria-labelledby="letter-title"
+      >
+        <div class="letter-intro">
+          <span class="eyebrow">02 / THE LETTER</span>
+          <h2 id="letter-title">And now,<br /><em>just us.</em></h2>
+          <span class="letter-star" aria-hidden="true">✳</span>
+          <p>Some things are better<br />said in a letter.</p>
+        </div>
+        <article class="letter-paper" aria-label="A letter for Appa">
+          <div class="paper-top">
+            <span>A NOTE FOR YOU</span><span data-birthday>10 DECEMBER</span>
+          </div>
+          <h3 id="salutation">Dear Appa,</h3>
+          <div id="letter-body"></div>
+          <div class="letter-signoff">
+            <span id="letter-closing">With love,</span
+            ><span id="letter-signature">Me</span>
+          </div>
+          <span class="paper-flower" aria-hidden="true">✳</span>
+        </article>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <a href="#card">Back to the beginning <span aria-hidden="true">↑</span></a
+      ><span>MADE WITH LOVE. ALWAYS.</span><span>Happy birthday, Appa.</span>
+    </footer>
+    <dialog class="lightbox" aria-label="A closer look at a memory">
+      <div class="lightbox-toolbar">
+        <span id="lightbox-count"></span
+        ><button
+          class="lightbox-close"
+          type="button"
+          autofocus
+          aria-label="Close photo"
+        >
+          Close <span aria-hidden="true">×</span>
+        </button>
+      </div>
+      <figure>
+        <img id="lightbox-image" alt="" />
+        <figcaption id="lightbox-caption"></figcaption>
+      </figure>
+      <div class="lightbox-navigation">
+        <button type="button" id="previous-photo" aria-label="Previous photo">
+          ← Previous</button
+        ><span>THE MEMORIES</span
+        ><button type="button" id="next-photo" aria-label="Next photo">
+          Next →
+        </button>
+      </div>
+    </dialog>
+    <noscript
+      ><p class="noscript-note">
+        Happy birthday, Appa. Turn on JavaScript to open the photo wall and
+        letter.
+      </p></noscript
+    >
+  </body>
+</html>
