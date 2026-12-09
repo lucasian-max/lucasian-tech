@@ -19,14 +19,19 @@ const MIME = {
   ".svg": "image/svg+xml",
   ".png": "image/png",
   ".jpg": "image/jpeg",
+  ".webp": "image/webp",
   ".mp3": "audio/mpeg",
   ".woff2": "font/woff2",
   ".txt": "text/plain; charset=utf-8",
   ".xml": "application/xml; charset=utf-8",
 };
 
-const server = createServer((req, res) => {
+let holdPhoto;
+const server = createServer(async (req, res) => {
   const cleanPath = (req.url || "/").split("?")[0];
+  if (cleanPath === "/appa/assets/photos/hearted-07.webp" && holdPhoto) {
+    await holdPhoto();
+  }
   let filePath = join(ROOT, cleanPath === "/" ? "index.html" : cleanPath);
   try {
     const st = statSync(filePath);
@@ -223,6 +228,249 @@ const mobileBounds = await evalJs(`(() => {
 })()`);
 ok("phone layout fits without sideways scroll", mobileBounds.left >= 0 && mobileBounds.right <= mobileBounds.vw + 2, JSON.stringify(mobileBounds));
 await shot("v3-mobile-home.png");
+
+await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false }, S);
+await send("Network.enable", {}, S);
+await send("Network.setBlockedURLs", { urls: ["*/appa/app.js"] }, S);
+await send("Page.navigate", { url: `http://127.0.0.1:${HTTP_PORT}/appa/` }, S);
+await sleep(500);
+const earlyPalette = await evalJs(`({
+  accent: getComputedStyle(document.querySelector('h1')).color,
+  background: getComputedStyle(document.querySelector('.hero')).backgroundImage,
+  appExecuted: !!document.querySelector('#photo-wall img')
+})`);
+ok("Appa starts in Seiji with the app module blocked",
+  earlyPalette.accent === "rgb(21, 62, 59)" && earlyPalette.background.includes("rgb(231, 233, 207)") && !earlyPalette.appExecuted,
+  JSON.stringify(earlyPalette));
+await send("Network.setBlockedURLs", { urls: [] }, S);
+await send("Page.navigate", { url: `http://127.0.0.1:${HTTP_PORT}/appa/?test=wall#memories` }, S);
+await sleep(1200);
+const wall = await evalJs(`(async () => {
+  const tiles = [...document.querySelectorAll('#photo-wall .memory')];
+  const photos = new Map(tiles.map(tile => [tile.querySelector('img').src, tile.querySelector('img')]));
+  for (const photo of photos.values()) photo.loading = 'eager';
+  const loaded = await Promise.allSettled([...photos.values()].map(photo => photo.decode()));
+  const lastTile = tiles.at(-1).getBoundingClientRect();
+  const dates = tiles.map(tile => tile.querySelector('time'));
+  const format = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  return {
+    count: tiles.length,
+    unique: photos.size,
+    loaded: loaded.filter(photo => photo.status === 'fulfilled').length,
+    dateOnly: tiles.every((tile, i) => dates[i]?.offsetHeight &&
+      tile.textContent.trim() === format.format(new Date(dates[i].dateTime))),
+    removed: ![...photos.keys()].some(src => src.includes('hearted-08')),
+    newDate: dates.at(-1)?.textContent,
+    newPhoto: tiles.at(-1).querySelector('img').src.endsWith('hearted-16-thumb.webp'),
+    unclipped: lastTile.bottom <= document.querySelector('.memories').getBoundingClientRect().bottom
+  };
+})()`);
+ok("Appa wall loads 15 unique photos with date-only labels and the new 3 Dec photo",
+  wall.count === 15 && wall.unique === 15 && wall.loaded === 15 && wall.dateOnly && wall.removed &&
+  wall.newDate === "3 Dec 2026" && wall.newPhoto && wall.unclipped, JSON.stringify(wall));
+
+const letter = await evalJs(`(() => {
+  const card = document.querySelector('.letter-paper');
+  return [...card.querySelectorAll('#salutation, #letter-body > *, #letter-closing, #letter-signature')]
+    .map(node => node.textContent);
+})()`);
+ok("Appa renders the final letter verbatim without a draft label", JSON.stringify(letter) === JSON.stringify([
+  "Dear Appa,",
+  "Thank you for always pushing me, despite how much it hurts you. I might not always appreciate it in the moment, but right now I understand why you do it and am eternally grateful for it. Despite me not always living up to your expectations, you keep the bar really high, and this time I will reach it.",
+  "I hope your upcoming trip to India allows you to recharge and focus on what matters to you.",
+  "Your loving son (most of the time),",
+  "Mridul Vijay",
+]));
+
+const waitForPhoto = `async (src) => {
+  const dialog = document.querySelector('.lightbox');
+  for (let i = 0; i < 250; i++) {
+    const photo = dialog.querySelector('img');
+    if (photo.getAttribute('src')?.endsWith(src) && photo.complete && photo.naturalWidth) return photo;
+    await new Promise(resolve => setTimeout(resolve, 20));
+  }
+  throw new Error('Viewer did not display ' + src);
+}`;
+
+await send("Emulation.setTouchEmulationEnabled", { enabled: true }, S);
+for (const [width, height, top, right, bottom, left] of [[440, 956, 62, 0, 34, 0], [956, 440, 0, 62, 21, 62]]) {
+  await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 3, mobile: true }, S);
+  await evalJs(`for (const [edge, value] of Object.entries({top:${top},right:${right},bottom:${bottom},left:${left}})) {
+    document.documentElement.style.setProperty('--safe-' + edge, value + 'px');
+  }
+  window.scrollTo({top:0,behavior:'instant'});`);
+  const layout = await evalJs(`(async () => {
+    await document.fonts.ready;
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const bounds = selector => document.querySelector(selector).getBoundingClientRect();
+    const safeWidth = selector => bounds(selector).left >= ${left} && bounds(selector).right <= innerWidth - ${right};
+    const controls = ['.replay', '.scroll-cue', '.site-footer a', '.memory button'];
+    return {
+      noOverflow: document.documentElement.scrollWidth === innerWidth,
+      safe: ['.replay', '.scroll-cue', '.photo-wall', '.letter-paper'].every(safeWidth),
+      heroFits: bounds('.scroll-cue').bottom <= innerHeight - ${bottom} && bounds('.replay').top >= ${top} &&
+        safeWidth('.hero-line.birthday') && bounds('.hero-line.birthday').top >= ${top},
+      targets: controls.every(selector => bounds(selector).height >= 44 && bounds(selector).width >= 44),
+      copy: document.querySelector('#memories-title').textContent === 'THE MOMENTS.' &&
+        !document.querySelector('.section-heading, .wall-footer, .letter-intro, .paper-top'),
+      readable: parseFloat(getComputedStyle(document.querySelector('#letter-body')).fontSize) >= 20 &&
+        bounds('#letter-signature').bottom <= bounds('.letter-paper').bottom &&
+        document.querySelector('.letter-paper').scrollWidth === document.querySelector('.letter-paper').clientWidth
+    };
+  })()`);
+  ok(`Appa ${width}×${height}: safe-area layout, touch targets, and legible trimmed letter`,
+    Object.values(layout).every(Boolean), JSON.stringify(layout));
+
+  const album = await evalJs(`(async () => {
+  const wall = document.querySelector('#photo-wall');
+  const buttons = [...wall.querySelectorAll('button')];
+  const tile = buttons.at(-1);
+  const date = tile.parentElement.querySelector('time').textContent;
+  const dialog = document.querySelector('.lightbox');
+  const count = dialog.querySelector('#lightbox-count');
+  const thumb = tile.querySelector('img');
+  thumb.loading = 'eager';
+  await thumb.decode();
+  const sharp = thumb.currentSrc.endsWith('hearted-16.webp');
+  tile.focus();
+  tile.click();
+  const photo = await (${waitForPhoto})('hearted-16.webp');
+  const original = photo.src === tile.querySelector('img').src.replace('-thumb.webp', '.webp') &&
+    dialog.querySelector('#lightbox-caption').textContent === date && count.textContent.endsWith('/ 15');
+  const controlsFit = [...dialog.querySelectorAll('button')].every(button => {
+    const rect = button.getBoundingClientRect();
+    return rect.width >= 44 && rect.height >= 44 && rect.top >= ${top} && rect.bottom <= innerHeight - ${bottom} &&
+      rect.left >= ${left} && rect.right <= innerWidth - ${right};
+  });
+  dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+  const next = (await (${waitForPhoto})('hearted-01.webp')).src !== tile.querySelector('img').src.replace('-thumb.webp', '.webp');
+  dialog.querySelector('.lightbox-close').click();
+  const closed = !dialog.open;
+  const focus = document.activeElement === tile;
+  buttons[3].click();
+  const widePhoto = await (${waitForPhoto})('hearted-04.webp');
+  const compact = widePhoto.getBoundingClientRect().top - dialog.querySelector('.lightbox-toolbar').getBoundingClientRect().bottom <= 24;
+  const close = dialog.querySelector('.lightbox-close');
+  const ring = getComputedStyle(close);
+  const outlineWidth = parseFloat(ring.outlineWidth);
+  const outlineBottom = close.getBoundingClientRect().bottom + parseFloat(ring.outlineOffset) + outlineWidth;
+  const closeFocusClear = document.activeElement === close && close.matches(':focus-visible') &&
+    ring.outlineStyle === 'solid' && outlineWidth >= 2 && outlineBottom <= widePhoto.getBoundingClientRect().top;
+  dialog.querySelector('.lightbox-close').click();
+  const bounds = tile.getBoundingClientRect();
+  return {
+    original, next, sharp, controlsFit, closed, focus, compact, closeFocusClear,
+    fits: document.documentElement.scrollWidth === innerWidth && bounds.left >= 0 &&
+      bounds.right <= innerWidth && bounds.bottom <= document.querySelector('.memories').getBoundingClientRect().bottom
+  };
+})()`);
+  ok(`Appa ${width}×${height}: high-DPR photos and dated viewer with reachable controls`,
+    Object.values(album).every(Boolean), JSON.stringify(album));
+}
+
+await send("Emulation.setTouchEmulationEnabled", { enabled: false }, S);
+await send("Network.setCacheDisabled", { cacheDisabled: true }, S);
+let releasePhoto;
+const photoBlocked = new Promise(resolve => {
+  holdPhoto = () => new Promise(release => {
+    releasePhoto = release;
+    resolve(true);
+  });
+});
+const viewerState = `(() => {
+  const img = document.querySelector('#lightbox-image');
+  return {
+    photo: img.currentSrc.split('/').pop(),
+    decoded: img.complete && img.naturalWidth > 0,
+    date: document.querySelector('#lightbox-caption').textContent,
+    count: document.querySelector('#lightbox-count').textContent,
+  };
+})()`;
+await evalJs(`(async () => {
+  document.querySelectorAll('#photo-wall button')[5].click();
+  await (${waitForPhoto})('hearted-06.webp');
+  document.querySelector('#next-photo').click();
+})()`);
+const blocked = await Promise.race([photoBlocked, sleep(5000).then(() => false)]);
+const during = await evalJs(viewerState);
+holdPhoto = undefined;
+releasePhoto?.();
+const after = await evalJs(`(async () => {
+  await (${waitForPhoto})('hearted-07.webp');
+  return ${viewerState};
+})()`);
+ok("Appa keeps the old image, date and count until the requested photo is decoded",
+  blocked && during.photo === "hearted-06.webp" && during.decoded && during.date === "9 Aug 2026" && during.count === "06 / 15" &&
+  after.photo === "hearted-07.webp" && after.decoded && after.date === "11 Aug 2026" && after.count === "07 / 15",
+  JSON.stringify({ blocked, during, after }));
+await evalJs("document.querySelector('.lightbox-close').click()");
+
+// A heavily zoomed desktop has a very small CSS viewport. The dialog may
+// scroll, but a decoded photo must never collapse behind its controls.
+for (const [width, height] of [[320, 160], [390, 168], [844, 300], [1440, 900]]) {
+  await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false }, S);
+  const viewer = await evalJs(`(async () => {
+    for (const edge of ['top', 'right', 'bottom', 'left']) {
+      document.documentElement.style.setProperty('--safe-' + edge, '0px');
+    }
+    const tile = document.querySelector('#photo-wall button');
+    tile.focus();
+    tile.click();
+    const dialog = document.querySelector('.lightbox');
+    const photo = await (${waitForPhoto})('hearted-01.webp');
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    photo.scrollIntoView({ block: 'center', behavior: 'instant' });
+    const image = photo.getBoundingClientRect();
+    const frame = dialog.getBoundingClientRect();
+    const visiblePhoto = image.width > 0 && image.height > 0 &&
+      image.bottom > frame.top && image.top < frame.bottom;
+    const controlsReachable = [...dialog.querySelectorAll('button')].every(button => {
+      button.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      const bounds = button.getBoundingClientRect();
+      return bounds.top >= frame.top && bounds.bottom <= frame.bottom &&
+        bounds.left >= frame.left && bounds.right <= frame.right;
+    });
+    dialog.querySelector('.lightbox-close').click();
+    return { visiblePhoto, imageHeight: image.height, controlsReachable,
+      closed: !dialog.open, focus: document.activeElement === tile };
+  })()`);
+  ok(`Appa ${width}×${height}: photo stays visible and viewer controls remain reachable`,
+    viewer.visiblePhoto && viewer.controlsReachable && viewer.closed && viewer.focus, JSON.stringify(viewer));
+}
+
+const dateOnlyViewer = await evalJs(`(async () => {
+  const tiles = [...document.querySelectorAll('#photo-wall .memory')];
+  const dialog = document.querySelector('.lightbox');
+  const close = dialog.querySelector('.lightbox-close');
+  const next = dialog.querySelector('#next-photo');
+  const nav = next.parentElement;
+  const first = tiles[0].querySelector('button');
+  first.focus();
+  first.click();
+  let dateOnly = true;
+  let closeFocusClear = false;
+  for (const [i, tile] of tiles.entries()) {
+    if (i > 0) next.click();
+    const thumbnail = tile.querySelector('img');
+    const src = thumbnail.src.split('/').pop().replace('-thumb.webp', '.webp');
+    const photo = await (${waitForPhoto})(src);
+    dateOnly &&= dialog.querySelector('figcaption').textContent === tile.querySelector('time').textContent &&
+      photo.alt === thumbnail.alt && photo.alt !== '';
+    if (i === 2) {
+      const ring = getComputedStyle(close);
+      const width = parseFloat(ring.outlineWidth);
+      const bottom = close.getBoundingClientRect().bottom + parseFloat(ring.outlineOffset) + width;
+      closeFocusClear = close.matches(':focus-visible') && ring.outlineStyle === 'solid' &&
+        width >= 2 && bottom <= photo.getBoundingClientRect().top;
+    }
+  }
+  const controlsOnly = nav.textContent.trim().replace(/\\s+/g, ' ') === '← Previous Next →';
+  const noTooltips = !document.querySelector('#photo-wall [title], .lightbox [title]');
+  close.click();
+  return { dateOnly, closeFocusClear, controlsOnly, noTooltips };
+})()`);
+ok("Appa viewer shows only dates and navigation controls, with desktop focus clear of the image",
+  Object.values(dateOnlyViewer).every(Boolean), JSON.stringify(dateOnlyViewer));
 
 ok("no console or page errors", consoleErrors.length === 0 && pageErrors.length === 0, JSON.stringify({ consoleErrors, pageErrors }));
 
