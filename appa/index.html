@@ -1,9 +1,22 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-palette="seiji">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f2ecdf" />
+    <meta name="theme-color" content="#e7e9cf" />
+    <script>
+      const palette = new URLSearchParams(location.search).get("palette");
+      const themeColors = new Map([
+        ["paper", "#f2ecdf"],
+        ["seiji", "#e7e9cf"],
+        ["kohaku", "#f3e3c8"],
+        ["shiso", "#e5dadf"],
+      ]);
+      if (themeColors.has(palette)) {
+        document.documentElement.dataset.palette = palette;
+        document.querySelector('meta[name="theme-color"]').content = themeColors.get(palette);
+      }
+    </script>
     <meta
       name="description"
       content="A little birthday card for Appa. A collection of moments, and a few words from me."

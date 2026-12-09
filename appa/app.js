@@ -1,10 +1,4 @@
-import { birthday, memories, letter, defaultPalette } from "./content.js";
-
-const requestedPalette = new URLSearchParams(location.search).get("palette");
-const palettes = ["paper", "seiji", "kohaku", "shiso"];
-document.documentElement.dataset.palette = palettes.includes(requestedPalette)
-  ? requestedPalette
-  : defaultPalette;
+import { birthday, memories, letter } from "./content.js";
 
 document.querySelectorAll("[data-birthday]").forEach((node) => {
   node.textContent = birthday.label;
@@ -48,7 +42,7 @@ memories.forEach((memory, index) => {
   button.type = "button";
   button.setAttribute(
     "aria-label",
-    `Look closer: ${memory.caption}, ${memory.dateLabel}`,
+    `Look closer: ${memory.alt}, ${memory.dateLabel}`,
   );
   const img = document.createElement("img");
   img.src = memory.thumb;
@@ -58,7 +52,12 @@ memories.forEach((memory, index) => {
   img.style.objectPosition = memory.position ?? "center";
   button.append(img);
   button.addEventListener("click", () => openPhoto(index));
-  figure.append(button);
+  const caption = document.createElement("figcaption");
+  const date = document.createElement("time");
+  date.dateTime = memory.date;
+  date.textContent = memory.dateLabel;
+  caption.append(date);
+  figure.append(button, caption);
   wall.append(figure);
 });
 
@@ -86,8 +85,7 @@ function showPhoto(index) {
   const img = document.querySelector("#lightbox-image");
   img.src = memory.src;
   img.alt = memory.alt;
-  document.querySelector("#lightbox-caption").textContent =
-    `${memory.caption} · ${memory.dateLabel}`;
+  document.querySelector("#lightbox-caption").textContent = memory.dateLabel;
   document.querySelector("#lightbox-count").textContent =
     `${String(currentPhoto + 1).padStart(2, "0")} / ${String(memories.length).padStart(2, "0")}`;
 }

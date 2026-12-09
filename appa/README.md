@@ -17,11 +17,12 @@ Open http://localhost:8124. There is no build step, package installation, analyt
 Edit **content.js**:
 
 - `birthday`: date and display label.
-- `defaultPalette`: `seiji` (celadon, selected default), `paper` (original), `kohaku` (amber), or `shiso` (muted plum). Preview alternatives with `?palette=paper`, `?palette=kohaku`, or `?palette=shiso`. These are light adaptations of [Ruben Hume's Japanese-inspired gradients](https://x.com/rubenhume/status/2127897375889076346), keeping the photos unfiltered.
-- `memories`: one object per photo, with a filename stem, useful alt text, ISO date, visible date label, and caption. Each stem references a full-size `.webp` and a smaller `-thumb.webp` in `assets/photos/`.
+- `memories`: one object per photo, with a filename stem, useful alt text, ISO date, and visible date label. Each stem references a full-size `.webp` and a smaller `-thumb.webp` in `assets/photos/`.
 - `letter`: salutation, an array of paragraphs, closing, and signature. Set `draft` to `false` when the actual letter is in place.
 
-The wall shows each photo once, without subtitles. It scrolls naturally from the greeting to the letter on all screen sizes. Clicking any tile opens the corresponding full-size photo and its date in a native dialog; previous/next and arrow keys navigate the album. Escape closes the dialog and returns focus to the tile.
+The wall shows each photo once with its date only. It scrolls naturally from the greeting to the letter on all screen sizes. Clicking any tile opens the corresponding full-size photo and its date in a native dialog; previous/next and arrow keys navigate the album. Escape closes the dialog and returns focus to the tile.
+
+The default palette is Seiji (celadon), set in `index.html`. Preview alternatives with `?palette=paper`, `?palette=kohaku`, or `?palette=shiso`. These are light adaptations of [Ruben Hume's Japanese-inspired gradients](https://x.com/rubenhume/status/2127897375889076346), keeping the photos unfiltered.
 
 ## Publish
 
@@ -43,4 +44,4 @@ These are conceptual references, not copied code or commercial fonts. The native
 
 ## Asset credits
 
-Bricolage Grotesque and Instrument Serif are bundled under their SIL Open Font Licenses in `assets/fonts/`. The dates on the family photos come from the dated folders in the owner's Hearted Photos album.
+Bricolage Grotesque and Instrument Serif are bundled under their SIL Open Font Licenses in `assets/fonts/`. The owner supplied the family photos and their dates.

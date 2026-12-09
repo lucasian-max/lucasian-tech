@@ -587,6 +587,10 @@ h2 em {
   opacity: 1;
   transform: none;
 }
+.memory figcaption {
+  margin-top: 5px;
+  font: 11px/1.2 monospace;
+}
 .wall-footer {
   display: flex;
   justify-content: space-between;

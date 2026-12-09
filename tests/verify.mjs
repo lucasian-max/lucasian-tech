@@ -226,7 +226,20 @@ ok("phone layout fits without sideways scroll", mobileBounds.left >= 0 && mobile
 await shot("v3-mobile-home.png");
 
 await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false }, S);
-await send("Page.navigate", { url: `http://127.0.0.1:${HTTP_PORT}/appa/#memories` }, S);
+await send("Network.enable", {}, S);
+await send("Network.setBlockedURLs", { urls: ["*/appa/app.js"] }, S);
+await send("Page.navigate", { url: `http://127.0.0.1:${HTTP_PORT}/appa/` }, S);
+await sleep(500);
+const earlyPalette = await evalJs(`({
+  accent: getComputedStyle(document.querySelector('h1')).color,
+  background: getComputedStyle(document.querySelector('.hero')).backgroundImage,
+  appExecuted: !!document.querySelector('#photo-wall img')
+})`);
+ok("Appa starts in Seiji with the app module blocked",
+  earlyPalette.accent === "rgb(21, 62, 59)" && earlyPalette.background.includes("rgb(231, 233, 207)") && !earlyPalette.appExecuted,
+  JSON.stringify(earlyPalette));
+await send("Network.setBlockedURLs", { urls: [] }, S);
+await send("Page.navigate", { url: `http://127.0.0.1:${HTTP_PORT}/appa/?test=wall#memories` }, S);
 await sleep(1200);
 const wall = await evalJs(`(async () => {
   const tiles = [...document.querySelectorAll('#photo-wall .memory')];
@@ -234,23 +247,30 @@ const wall = await evalJs(`(async () => {
   for (const photo of photos.values()) photo.loading = 'eager';
   const loaded = await Promise.allSettled([...photos.values()].map(photo => photo.decode()));
   const lastTile = tiles.at(-1).getBoundingClientRect();
+  const dates = tiles.map(tile => tile.querySelector('time'));
+  const format = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
   return {
     count: tiles.length,
     unique: photos.size,
     loaded: loaded.filter(photo => photo.status === 'fulfilled').length,
-    subtitles: tiles.filter(tile => tile.textContent.trim() || tile.querySelector('time, figcaption')).length,
+    dateOnly: tiles.every((tile, i) => dates[i]?.offsetHeight &&
+      tile.textContent.trim() === format.format(new Date(dates[i].dateTime))),
+    removed: ![...photos.keys()].some(src => src.includes('hearted-08')),
+    newDate: dates.at(-1)?.textContent,
+    newPhoto: tiles.at(-1).querySelector('img').src.endsWith('hearted-16-thumb.webp'),
     unclipped: lastTile.bottom <= document.querySelector('.memories').getBoundingClientRect().bottom
   };
 })()`);
-ok("Appa wall loads all 15 photos exactly once and has no subtitles",
-  wall.count === 15 && wall.unique === 15 && wall.loaded === 15 && wall.subtitles === 0 && wall.unclipped, JSON.stringify(wall));
+ok("Appa wall loads 15 unique photos with date-only labels and the new 3 Dec photo",
+  wall.count === 15 && wall.unique === 15 && wall.loaded === 15 && wall.dateOnly && wall.removed &&
+  wall.newDate === "3 Dec 2026" && wall.newPhoto && wall.unclipped, JSON.stringify(wall));
 
 await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true }, S);
 const album = await evalJs(`(async () => {
   const wall = document.querySelector('#photo-wall');
   const buttons = [...wall.querySelectorAll('button')];
   const tile = buttons.at(-1);
-  const [, date] = tile.getAttribute('aria-label').match(/, (.+)$/);
+  const date = tile.parentElement.querySelector('time').textContent;
   const dialog = document.querySelector('.lightbox');
   const photo = dialog.querySelector('img');
   const count = dialog.querySelector('#lightbox-count');
@@ -258,7 +278,7 @@ const album = await evalJs(`(async () => {
   tile.click();
   await photo.decode();
   const original = photo.src === tile.querySelector('img').src.replace('-thumb.webp', '.webp') &&
-    dialog.querySelector('#lightbox-caption').textContent.endsWith(date) && count.textContent.endsWith('/ 15');
+    dialog.querySelector('#lightbox-caption').textContent === date && count.textContent.endsWith('/ 15');
   dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
   const next = photo.src !== tile.querySelector('img').src.replace('-thumb.webp', '.webp');
   dialog.querySelector('.lightbox-close').click();
