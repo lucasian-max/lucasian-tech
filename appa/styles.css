@@ -464,9 +464,6 @@ h2 {
     Georgia,
     serif;
 }
-.lightbox-navigation > span {
-  font-size: 8px;
-}
 .noscript-note {
   padding: 20px;
   text-align: center;
@@ -645,9 +642,6 @@ h2 {
   }
   .lightbox figcaption {
     font-size: 20px;
-  }
-  .lightbox-navigation > span {
-    display: none;
   }
 }
 

@@ -438,6 +438,40 @@ for (const [width, height] of [[320, 160], [390, 168], [844, 300], [1440, 900]])
     viewer.visiblePhoto && viewer.controlsReachable && viewer.closed && viewer.focus, JSON.stringify(viewer));
 }
 
+const dateOnlyViewer = await evalJs(`(async () => {
+  const tiles = [...document.querySelectorAll('#photo-wall .memory')];
+  const dialog = document.querySelector('.lightbox');
+  const close = dialog.querySelector('.lightbox-close');
+  const next = dialog.querySelector('#next-photo');
+  const nav = next.parentElement;
+  const first = tiles[0].querySelector('button');
+  first.focus();
+  first.click();
+  let dateOnly = true;
+  let closeFocusClear = false;
+  for (const [i, tile] of tiles.entries()) {
+    if (i > 0) next.click();
+    const thumbnail = tile.querySelector('img');
+    const src = thumbnail.src.split('/').pop().replace('-thumb.webp', '.webp');
+    const photo = await (${waitForPhoto})(src);
+    dateOnly &&= dialog.querySelector('figcaption').textContent === tile.querySelector('time').textContent &&
+      photo.alt === thumbnail.alt && photo.alt !== '';
+    if (i === 2) {
+      const ring = getComputedStyle(close);
+      const width = parseFloat(ring.outlineWidth);
+      const bottom = close.getBoundingClientRect().bottom + parseFloat(ring.outlineOffset) + width;
+      closeFocusClear = close.matches(':focus-visible') && ring.outlineStyle === 'solid' &&
+        width >= 2 && bottom <= photo.getBoundingClientRect().top;
+    }
+  }
+  const controlsOnly = nav.textContent.trim().replace(/\\s+/g, ' ') === '← Previous Next →';
+  const noTooltips = !document.querySelector('#photo-wall [title], .lightbox [title]');
+  close.click();
+  return { dateOnly, closeFocusClear, controlsOnly, noTooltips };
+})()`);
+ok("Appa viewer shows only dates and navigation controls, with desktop focus clear of the image",
+  Object.values(dateOnlyViewer).every(Boolean), JSON.stringify(dateOnlyViewer));
+
 ok("no console or page errors", consoleErrors.length === 0 && pageErrors.length === 0, JSON.stringify({ consoleErrors, pageErrors }));
 
 console.log(`\n${pass} passed, ${fail} failed\n`);
