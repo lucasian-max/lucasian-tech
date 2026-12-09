@@ -1,4 +1,6 @@
 // Everything personal lives here. Image paths are relative to this folder.
+// Choose paper, seiji, kohaku, or shiso. Preview alternatives with ?palette=seiji.
+export const defaultPalette = "paper";
 // Swap the demo photos for family photos in assets/photos/ and update these entries.
 // Dates use ISO format; dateLabel is exactly what appears beside each photo.
 export const birthday = {

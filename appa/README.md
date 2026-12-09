@@ -17,6 +17,7 @@ Open http://localhost:8124. There is no build step, package installation, analyt
 Edit **content.js** only:
 
 - `birthday`: date and display label.
+- `defaultPalette`: `paper` (original), `seiji` (celadon), `kohaku` (amber), or `shiso` (muted plum). Preview alternatives with `?palette=seiji`, `?palette=kohaku`, or `?palette=shiso`; the default stays unchanged until selected. These are light adaptations of [Ruben Hume's Japanese-inspired gradients](https://x.com/rubenhume/status/2127897375889076346), keeping the photos unfiltered.
 - `memories`: one object per photo, with an image path, useful alt text, ISO date, visible date label, and caption. Replace the images in `assets/photos/`; change `sample` to `false` on real photos. The sample notice disappears once every photo is real. Keep dates marked as samples until verified.
 - `letter`: salutation, an array of paragraphs, closing, and signature. Set `draft` to `false` when the actual letter is in place.
 
@@ -28,7 +29,7 @@ Deploy **appa/** as a static-site root, with **no build command**. For Cloudflar
 
 ## Motion research
 
-The design combines letter-by-letter shallow 3D hinge entrances with a native sticky scene. Scroll advances photo assembly over the first 45% of the sticky interval; the finished wall then stays still. Scrolling is never intercepted. Mobile skips the pin entirely. The implementation uses CSS transforms and a single event-scheduled animation frame, so it needs no animation framework.
+The design combines letter-by-letter shallow 3D hinge entrances with a native sticky scene. Scroll advances photo assembly over the first 45% of the sticky interval; the finished wall then stays still. Scrolling is never intercepted. Mobile and short landscape viewports skip the pin entirely so every photo stays reachable. The implementation uses CSS transforms and a single event-scheduled animation frame, so it needs no animation framework.
 
 References reviewed:
 

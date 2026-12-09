@@ -1,4 +1,10 @@
-import { birthday, memories, letter } from "./content.js";
+import { birthday, memories, letter, defaultPalette } from "./content.js";
+
+const requestedPalette = new URLSearchParams(location.search).get("palette");
+const palettes = ["paper", "seiji", "kohaku", "shiso"];
+document.documentElement.dataset.palette = palettes.includes(requestedPalette)
+  ? requestedPalette
+  : defaultPalette;
 
 document.querySelectorAll("[data-birthday]").forEach((node) => {
   node.textContent = birthday.label;
