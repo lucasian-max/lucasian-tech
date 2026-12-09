@@ -1,6 +1,6 @@
 # For Appa
 
-A standalone, three-part birthday card: kinetic greeting, a 90-tile family photo wall, and a letter. This folder is independent of the iPod homepage; deploying it does not change the homepage.
+A standalone, three-part birthday card: kinetic greeting, a family photo wall, and a letter. This folder is independent of the iPod homepage; deploying it does not change the homepage.
 
 ## Run
 
@@ -21,7 +21,7 @@ Edit **content.js**:
 - `memories`: one object per photo, with a filename stem, useful alt text, ISO date, visible date label, and caption. Each stem references a full-size `.webp` and a smaller `-thumb.webp` in `assets/photos/`.
 - `letter`: salutation, an array of paragraphs, closing, and signature. Set `draft` to `false` when the actual letter is in place.
 
-The wall arranges the 15 photos in six passes, with a date on every tile. It scrolls naturally from the greeting to the letter on all screen sizes. Clicking any tile opens the corresponding full-size photo in a native dialog; previous/next and arrow keys navigate the 15 unique photos. Escape closes the dialog and returns focus to the tile.
+The wall shows each photo once, without subtitles. It scrolls naturally from the greeting to the letter on all screen sizes. Clicking any tile opens the corresponding full-size photo and its date in a native dialog; previous/next and arrow keys navigate the album. Escape closes the dialog and returns focus to the tile.
 
 ## Publish
 

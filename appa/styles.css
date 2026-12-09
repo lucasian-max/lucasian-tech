@@ -532,8 +532,8 @@ h2 em {
 }
 .photo-wall {
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  grid-auto-rows: clamp(106px, 10vw, 180px);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-auto-rows: clamp(160px, 17vw, 320px);
   gap: 16px 14px;
   margin: 26px 0;
 }
@@ -543,12 +543,6 @@ h2 em {
   min-width: 0;
   margin: 0;
   rotate: var(--tilt);
-}
-@media (min-width: 1051px) {
-  .memory:nth-child(6n + 1),
-  .memory:nth-child(6n + 4) {
-    grid-column: span 2;
-  }
 }
 .photo-button {
   display: block;
@@ -592,17 +586,6 @@ h2 em {
 .photo-button:focus-visible::after {
   opacity: 1;
   transform: none;
-}
-.memory figcaption {
-  margin-top: 5px;
-  line-height: 1.2;
-}
-.memory time {
-  font-family: monospace;
-  font-size: 11px;
-  white-space: nowrap;
-  color: var(--text);
-  display: block;
 }
 .wall-footer {
   display: flex;
@@ -806,12 +789,6 @@ h2 em {
   }
 }
 
-@media (min-width: 761px) and (max-width: 1050px) {
-  .photo-wall {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-}
-
 @media (max-width: 760px) {
   .memories {
     padding: 45px 4vw 40px;
@@ -839,12 +816,6 @@ h2 em {
     grid-auto-rows: clamp(105px, 29vw, 175px);
     gap: 14px 8px;
     margin-top: 20px;
-  }
-  .memory:nth-child(5n + 1) {
-    grid-column: span 2;
-  }
-  .memory time {
-    font-size: 10px;
   }
   .wall-footer {
     margin-top: 15px;

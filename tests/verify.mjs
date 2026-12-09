@@ -233,30 +233,24 @@ const wall = await evalJs(`(async () => {
   const photos = new Map(tiles.map(tile => [tile.querySelector('img').src, tile.querySelector('img')]));
   for (const photo of photos.values()) photo.loading = 'eager';
   const loaded = await Promise.allSettled([...photos.values()].map(photo => photo.decode()));
-  const dates = tiles.every(tile => {
-    const date = tile.querySelector('time');
-    return date?.getBoundingClientRect().height > 0 &&
-      new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
-        .format(new Date(date.dateTime)) === date.textContent;
-  });
-  const lastDate = tiles.at(-1).querySelector('time').getBoundingClientRect();
+  const lastTile = tiles.at(-1).getBoundingClientRect();
   return {
     count: tiles.length,
     unique: photos.size,
     loaded: loaded.filter(photo => photo.status === 'fulfilled').length,
-    dates,
-    unclipped: lastDate.bottom <= document.querySelector('.memories').getBoundingClientRect().bottom
+    subtitles: tiles.filter(tile => tile.textContent.trim() || tile.querySelector('time, figcaption')).length,
+    unclipped: lastTile.bottom <= document.querySelector('.memories').getBoundingClientRect().bottom
   };
 })()`);
-ok("Appa wall has 90 visible-dated tiles backed by 15 loaded thumbnails",
-  wall.count === 90 && wall.unique === 15 && wall.loaded === 15 && wall.dates && wall.unclipped, JSON.stringify(wall));
+ok("Appa wall loads all 15 photos exactly once and has no subtitles",
+  wall.count === 15 && wall.unique === 15 && wall.loaded === 15 && wall.subtitles === 0 && wall.unclipped, JSON.stringify(wall));
 
 await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true }, S);
 const album = await evalJs(`(async () => {
   const wall = document.querySelector('#photo-wall');
   const buttons = [...wall.querySelectorAll('button')];
   const tile = buttons.at(-1);
-  const date = tile.parentElement.querySelector('time');
+  const [, date] = tile.getAttribute('aria-label').match(/, (.+)$/);
   const dialog = document.querySelector('.lightbox');
   const photo = dialog.querySelector('img');
   const count = dialog.querySelector('#lightbox-count');
@@ -264,18 +258,18 @@ const album = await evalJs(`(async () => {
   tile.click();
   await photo.decode();
   const original = photo.src === tile.querySelector('img').src.replace('-thumb.webp', '.webp') &&
-    dialog.querySelector('#lightbox-caption').textContent.endsWith(date.textContent) && count.textContent.endsWith('/ 15');
+    dialog.querySelector('#lightbox-caption').textContent.endsWith(date) && count.textContent.endsWith('/ 15');
   dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
   const next = photo.src !== tile.querySelector('img').src.replace('-thumb.webp', '.webp');
   dialog.querySelector('.lightbox-close').click();
-  const dateBounds = date.getBoundingClientRect();
+  const bounds = tile.getBoundingClientRect();
   return {
     original, next, closed: !dialog.open, focus: document.activeElement === tile,
-    fits: document.documentElement.scrollWidth === innerWidth && dateBounds.left >= 0 &&
-      dateBounds.right <= innerWidth && dateBounds.bottom <= document.querySelector('.memories').getBoundingClientRect().bottom
+    fits: document.documentElement.scrollWidth === innerWidth && bounds.left >= 0 &&
+      bounds.right <= innerWidth && bounds.bottom <= document.querySelector('.memories').getBoundingClientRect().bottom
   };
 })()`);
-ok("Appa mobile wall fits and repeat tiles open the full-size photo with unique-album navigation",
+ok("Appa mobile wall fits and tiles open the dated full-size photo with album navigation",
   album.original && album.next && album.closed && album.focus && album.fits, JSON.stringify(album));
 
 ok("no console or page errors", consoleErrors.length === 0 && pageErrors.length === 0, JSON.stringify({ consoleErrors, pageErrors }));
