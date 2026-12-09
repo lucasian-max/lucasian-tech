@@ -412,7 +412,8 @@ h2 {
 }
 .lightbox[open] {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  /* Scroll a short/zoomed dialog rather than collapse its photo to zero. */
+  grid-template-rows: auto minmax(150px, 1fr) auto;
 }
 .lightbox::backdrop {
   background: #211a17e8;

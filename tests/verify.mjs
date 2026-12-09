@@ -343,6 +343,40 @@ for (const [width, height, top, right, bottom, left] of [[440, 956, 62, 0, 34, 0
     Object.values(album).every(Boolean), JSON.stringify(album));
 }
 
+// A heavily zoomed desktop has a very small CSS viewport. The dialog may
+// scroll, but a decoded photo must never collapse behind its controls.
+for (const [width, height] of [[320, 160], [390, 168], [844, 300], [1440, 900]]) {
+  await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false }, S);
+  const viewer = await evalJs(`(async () => {
+    for (const edge of ['top', 'right', 'bottom', 'left']) {
+      document.documentElement.style.setProperty('--safe-' + edge, '0px');
+    }
+    const tile = document.querySelector('#photo-wall button');
+    tile.focus();
+    tile.click();
+    const dialog = document.querySelector('.lightbox');
+    const photo = dialog.querySelector('img');
+    await photo.decode();
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    photo.scrollIntoView({ block: 'center', behavior: 'instant' });
+    const image = photo.getBoundingClientRect();
+    const frame = dialog.getBoundingClientRect();
+    const visiblePhoto = image.width > 0 && image.height > 0 &&
+      image.bottom > frame.top && image.top < frame.bottom;
+    const controlsReachable = [...dialog.querySelectorAll('button')].every(button => {
+      button.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      const bounds = button.getBoundingClientRect();
+      return bounds.top >= frame.top && bounds.bottom <= frame.bottom &&
+        bounds.left >= frame.left && bounds.right <= frame.right;
+    });
+    dialog.querySelector('.lightbox-close').click();
+    return { visiblePhoto, imageHeight: image.height, controlsReachable,
+      closed: !dialog.open, focus: document.activeElement === tile };
+  })()`);
+  ok(`Appa ${width}×${height}: photo stays visible and viewer controls remain reachable`,
+    viewer.visiblePhoto && viewer.controlsReachable && viewer.closed && viewer.focus, JSON.stringify(viewer));
+}
+
 ok("no console or page errors", consoleErrors.length === 0 && pageErrors.length === 0, JSON.stringify({ consoleErrors, pageErrors }));
 
 console.log(`\n${pass} passed, ${fail} failed\n`);
