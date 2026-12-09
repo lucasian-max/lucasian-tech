@@ -24,6 +24,7 @@ document.querySelectorAll("[data-split]").forEach((line) => {
 const hero = document.querySelector(".hero");
 const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
 const mobileLayout = matchMedia("(max-width: 760px)");
+const shortViewport = matchMedia("(max-height: 600px)");
 function replay() {
   hero.classList.remove("animate");
   // Restart the CSS entrance without adding another animation or event listener.
@@ -153,7 +154,7 @@ function renderScroll() {
     const spread = ((index % 8) - 3.5) * 15;
     item.style.transform = `translate3d(${spread * exit}px,${-exit * (40 + (index % 4) * 22)}px,0) rotate(${exit * (index % 2 ? 8 : -8)}deg)`;
   });
-  if (mobileLayout.matches) {
+  if (mobileLayout.matches || shortViewport.matches) {
     cards.forEach((item) => {
       item.style.transform = "";
     });
@@ -177,4 +178,5 @@ addEventListener("scroll", scheduleScroll, { passive: true });
 addEventListener("resize", scheduleScroll, { passive: true });
 motionPreference.addEventListener("change", scheduleScroll);
 mobileLayout.addEventListener("change", scheduleScroll);
+shortViewport.addEventListener("change", scheduleScroll);
 renderScroll();
