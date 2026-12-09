@@ -70,34 +70,60 @@ letter.paragraphs.forEach((text) => {
 });
 
 const dialog = document.querySelector(".lightbox");
-let currentPhoto = 0;
-function showPhoto(index) {
-  currentPhoto = (index + memories.length) % memories.length;
-  const memory = memories[currentPhoto];
-  const img = document.querySelector("#lightbox-image");
-  img.src = memory.src;
-  img.alt = memory.alt;
-  document.querySelector("#lightbox-caption").textContent = memory.dateLabel;
-  document.querySelector("#lightbox-count").textContent =
-    `${String(currentPhoto + 1).padStart(2, "0")} / ${String(memories.length).padStart(2, "0")}`;
+const caption = dialog.querySelector("#lightbox-caption");
+const count = dialog.querySelector("#lightbox-count");
+let displayedPhoto;
+let requestedPhoto;
+let photoRequest = 0;
+async function showPhoto(index) {
+  requestedPhoto = (index + memories.length) % memories.length;
+  const memory = memories[requestedPhoto];
+  const request = ++photoRequest;
+  const image = new Image();
+  image.id = "lightbox-image";
+  image.alt = memory.alt;
+  image.src = memory.src;
+  try {
+    await image.decode();
+  } catch {
+    if (request !== photoRequest || !dialog.open) return;
+    if (displayedPhoto === undefined) {
+      caption.textContent = "Couldn’t load this photo.";
+    } else {
+      requestedPhoto = displayedPhoto;
+    }
+    return;
+  }
+  if (request !== photoRequest || !dialog.open) return;
+  dialog.querySelector("#lightbox-image").replaceWith(image);
+  displayedPhoto = requestedPhoto;
+  caption.textContent = memory.dateLabel;
+  count.textContent =
+    `${String(displayedPhoto + 1).padStart(2, "0")} / ${String(memories.length).padStart(2, "0")}`;
 }
 function openPhoto(index) {
   if (!memories.length) return;
-  showPhoto(index);
+  displayedPhoto = undefined;
+  const image = dialog.querySelector("#lightbox-image");
+  image.removeAttribute("src");
+  image.alt = "";
+  count.textContent = "";
+  caption.textContent = "Loading photo…";
   dialog.showModal();
   document.body.style.overflow = "hidden";
+  showPhoto(index);
 }
 document
   .querySelector(".lightbox-close")
   .addEventListener("click", () => dialog.close());
 document
   .querySelector("#previous-photo")
-  .addEventListener("click", () => showPhoto(currentPhoto - 1));
+  .addEventListener("click", () => showPhoto(requestedPhoto - 1));
 document
   .querySelector("#next-photo")
-  .addEventListener("click", () => showPhoto(currentPhoto + 1));
+  .addEventListener("click", () => showPhoto(requestedPhoto + 1));
 dialog.addEventListener("close", () => {
-  document.body.style.overflow = "";
+  if (!dialog.open) document.body.style.overflow = "";
 });
 dialog.addEventListener("click", (event) => {
   if (event.target === dialog) dialog.close();
@@ -105,11 +131,11 @@ dialog.addEventListener("click", (event) => {
 dialog.addEventListener("keydown", (event) => {
   if (event.key === "ArrowRight") {
     event.preventDefault();
-    showPhoto(currentPhoto + 1);
+    showPhoto(requestedPhoto + 1);
   }
   if (event.key === "ArrowLeft") {
     event.preventDefault();
-    showPhoto(currentPhoto - 1);
+    showPhoto(requestedPhoto - 1);
   }
 });
 

@@ -26,8 +26,12 @@ const MIME = {
   ".xml": "application/xml; charset=utf-8",
 };
 
-const server = createServer((req, res) => {
+let holdPhoto;
+const server = createServer(async (req, res) => {
   const cleanPath = (req.url || "/").split("?")[0];
+  if (cleanPath === "/appa/assets/photos/hearted-07.webp" && holdPhoto) {
+    await holdPhoto();
+  }
   let filePath = join(ROOT, cleanPath === "/" ? "index.html" : cleanPath);
   try {
     const st = statSync(filePath);
@@ -278,6 +282,16 @@ ok("Appa renders the final letter verbatim without a draft label", JSON.stringif
   "Mridul Vijay",
 ]));
 
+const waitForPhoto = `async (src) => {
+  const dialog = document.querySelector('.lightbox');
+  for (let i = 0; i < 250; i++) {
+    const photo = dialog.querySelector('img');
+    if (photo.getAttribute('src')?.endsWith(src) && photo.complete && photo.naturalWidth) return photo;
+    await new Promise(resolve => setTimeout(resolve, 20));
+  }
+  throw new Error('Viewer did not display ' + src);
+}`;
+
 await send("Emulation.setTouchEmulationEnabled", { enabled: true }, S);
 for (const [width, height, top, right, bottom, left] of [[440, 956, 62, 0, 34, 0], [956, 440, 0, 62, 21, 62]]) {
   await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 3, mobile: true }, S);
@@ -313,7 +327,6 @@ for (const [width, height, top, right, bottom, left] of [[440, 956, 62, 0, 34, 0
   const tile = buttons.at(-1);
   const date = tile.parentElement.querySelector('time').textContent;
   const dialog = document.querySelector('.lightbox');
-  const photo = dialog.querySelector('img');
   const count = dialog.querySelector('#lightbox-count');
   const thumb = tile.querySelector('img');
   thumb.loading = 'eager';
@@ -321,7 +334,7 @@ for (const [width, height, top, right, bottom, left] of [[440, 956, 62, 0, 34, 0
   const sharp = thumb.currentSrc.endsWith('hearted-16.webp');
   tile.focus();
   tile.click();
-  await photo.decode();
+  const photo = await (${waitForPhoto})('hearted-16.webp');
   const original = photo.src === tile.querySelector('img').src.replace('-thumb.webp', '.webp') &&
     dialog.querySelector('#lightbox-caption').textContent === date && count.textContent.endsWith('/ 15');
   const controlsFit = [...dialog.querySelectorAll('button')].every(button => {
@@ -330,7 +343,7 @@ for (const [width, height, top, right, bottom, left] of [[440, 956, 62, 0, 34, 0
       rect.left >= ${left} && rect.right <= innerWidth - ${right};
   });
   dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
-  const next = photo.src !== tile.querySelector('img').src.replace('-thumb.webp', '.webp');
+  const next = (await (${waitForPhoto})('hearted-01.webp')).src !== tile.querySelector('img').src.replace('-thumb.webp', '.webp');
   dialog.querySelector('.lightbox-close').click();
   const bounds = tile.getBoundingClientRect();
   return {
@@ -342,6 +355,43 @@ for (const [width, height, top, right, bottom, left] of [[440, 956, 62, 0, 34, 0
   ok(`Appa ${width}×${height}: high-DPR photos and dated viewer with reachable controls`,
     Object.values(album).every(Boolean), JSON.stringify(album));
 }
+
+await send("Emulation.setTouchEmulationEnabled", { enabled: false }, S);
+await send("Network.setCacheDisabled", { cacheDisabled: true }, S);
+let releasePhoto;
+const photoBlocked = new Promise(resolve => {
+  holdPhoto = () => new Promise(release => {
+    releasePhoto = release;
+    resolve(true);
+  });
+});
+const viewerState = `(() => {
+  const img = document.querySelector('#lightbox-image');
+  return {
+    photo: img.currentSrc.split('/').pop(),
+    decoded: img.complete && img.naturalWidth > 0,
+    date: document.querySelector('#lightbox-caption').textContent,
+    count: document.querySelector('#lightbox-count').textContent,
+  };
+})()`;
+await evalJs(`(async () => {
+  document.querySelectorAll('#photo-wall button')[5].click();
+  await (${waitForPhoto})('hearted-06.webp');
+  document.querySelector('#next-photo').click();
+})()`);
+const blocked = await Promise.race([photoBlocked, sleep(5000).then(() => false)]);
+const during = await evalJs(viewerState);
+holdPhoto = undefined;
+releasePhoto?.();
+const after = await evalJs(`(async () => {
+  await (${waitForPhoto})('hearted-07.webp');
+  return ${viewerState};
+})()`);
+ok("Appa keeps the old image, date and count until the requested photo is decoded",
+  blocked && during.photo === "hearted-06.webp" && during.decoded && during.date === "9 Aug 2026" && during.count === "06 / 15" &&
+  after.photo === "hearted-07.webp" && after.decoded && after.date === "11 Aug 2026" && after.count === "07 / 15",
+  JSON.stringify({ blocked, during, after }));
+await evalJs("document.querySelector('.lightbox-close').click()");
 
 // A heavily zoomed desktop has a very small CSS viewport. The dialog may
 // scroll, but a decoded photo must never collapse behind its controls.
@@ -355,8 +405,7 @@ for (const [width, height] of [[320, 160], [390, 168], [844, 300], [1440, 900]])
     tile.focus();
     tile.click();
     const dialog = document.querySelector('.lightbox');
-    const photo = dialog.querySelector('img');
-    await photo.decode();
+    const photo = await (${waitForPhoto})('hearted-01.webp');
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
     photo.scrollIntoView({ block: 'center', behavior: 'instant' });
     const image = photo.getBoundingClientRect();

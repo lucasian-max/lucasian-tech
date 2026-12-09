@@ -603,10 +603,8 @@ h2 {
   .replay {
     right: 0;
     top: 10%;
-    font-size: 11px;
   }
   .hero-bottomline {
-    font-size: 10px;
     letter-spacing: 0.6px;
     gap: 10px;
   }
@@ -622,7 +620,6 @@ h2 {
     flex-wrap: wrap;
     padding-top: 26px;
     padding-bottom: max(26px, var(--safe-bottom));
-    font-size: 9px;
   }
   .site-footer > span:last-child {
     width: 100%;
@@ -631,8 +628,14 @@ h2 {
     padding-top: 22px;
     margin-top: 4px;
   }
+}
+
+@media (max-width: 760px), (any-pointer: coarse) {
+  .replay,
+  .hero-bottomline,
+  .site-footer,
   .site-footer > span:nth-child(2) {
-    font-size: 7px;
+    font-size: 13px;
   }
   .lightbox {
     padding: 12px 14px;
@@ -642,6 +645,30 @@ h2 {
   }
   .lightbox-navigation > span {
     display: none;
+  }
+}
+
+@media (max-width: 760px) and (min-height: 300px), (any-pointer: coarse) and (min-height: 300px) {
+  .lightbox {
+    height: auto;
+    max-height: calc(94dvh - var(--safe-top) - var(--safe-bottom));
+  }
+  .lightbox[open] {
+    grid-template-rows: auto minmax(150px, auto) auto;
+  }
+  .lightbox img {
+    max-height: max(100px, calc(94dvh - var(--safe-top) - var(--safe-bottom) - 160px));
+  }
+}
+
+@media (any-pointer: coarse), (hover: none) {
+  .photo-button::after {
+    width: 22px;
+    height: 22px;
+    bottom: 5px;
+    right: 5px;
+    opacity: 1;
+    transform: none;
   }
 }
 
@@ -663,9 +690,6 @@ h2 {
     grid-auto-rows: clamp(105px, 29vw, 175px);
     gap: 14px 8px;
     margin-top: 20px;
-  }
-  .photo-button::after {
-    display: none;
   }
 }
 

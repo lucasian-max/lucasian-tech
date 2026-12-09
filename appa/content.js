@@ -37,7 +37,7 @@ export const memories = [
     date: "2026-08-09",
     dateLabel: "9 Aug 2026",
     alt: "Appa on the sofa with a child asleep in his lap",
-    position: "center 60%",
+    position: "center top",
   },
   {
     file: "hearted-06",
@@ -45,7 +45,7 @@ export const memories = [
     date: "2026-08-09",
     dateLabel: "9 Aug 2026",
     alt: "Appa looking down at the child next to him",
-    position: "center 45%",
+    position: "center top",
   },
   {
     file: "hearted-07",
