@@ -63,12 +63,6 @@ document.querySelector("#salutation").textContent = letter.salutation;
 document.querySelector("#letter-closing").textContent = letter.closing;
 document.querySelector("#letter-signature").textContent = letter.signature;
 const letterBody = document.querySelector("#letter-body");
-if (letter.draft) {
-  const note = document.createElement("span");
-  note.className = "draft-label";
-  note.textContent = "A PLACEHOLDER, UNTIL I FIND MY WORDS";
-  letterBody.append(note);
-}
 letter.paragraphs.forEach((text) => {
   const paragraph = document.createElement("p");
   paragraph.textContent = text;

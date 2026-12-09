@@ -346,15 +346,6 @@ h2 {
 #letter-body p + p {
   margin-top: 22px;
 }
-.draft-label {
-  font:
-    8px/1.5 Arial,
-    sans-serif;
-  letter-spacing: 1px;
-  color: var(--accent);
-  display: block;
-  margin-bottom: 20px;
-}
 .letter-signoff {
   display: flex;
   flex-direction: column;

@@ -265,6 +265,19 @@ ok("Appa wall loads 15 unique photos with date-only labels and the new 3 Dec pho
   wall.count === 15 && wall.unique === 15 && wall.loaded === 15 && wall.dateOnly && wall.removed &&
   wall.newDate === "3 Dec 2026" && wall.newPhoto && wall.unclipped, JSON.stringify(wall));
 
+const letter = await evalJs(`(() => {
+  const card = document.querySelector('.letter-paper');
+  return [...card.querySelectorAll('#salutation, #letter-body > *, #letter-closing, #letter-signature')]
+    .map(node => node.textContent);
+})()`);
+ok("Appa renders the final letter verbatim without a draft label", JSON.stringify(letter) === JSON.stringify([
+  "Dear Appa,",
+  "Thank you for always pushing me, despite how much it hurts you. I might not always appreciate it in the moment, but right now I understand why you do it and am eternally grateful for it. Despite me not always living up to your expectations, you keep the bar really high, and this time I will reach it.",
+  "I hope your upcoming trip to India allows you to recharge and focus on what matters to you.",
+  "Your loving son (most of the time),",
+  "Mridul Vijay",
+]));
+
 await send("Emulation.setTouchEmulationEnabled", { enabled: true }, S);
 for (const [width, height, top, right, bottom, left] of [[440, 956, 62, 0, 34, 0], [956, 440, 0, 62, 21, 62]]) {
   await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 3, mobile: true }, S);
@@ -286,7 +299,9 @@ for (const [width, height, top, right, bottom, left] of [[440, 956, 62, 0, 34, 0
       targets: controls.every(selector => bounds(selector).height >= 44 && bounds(selector).width >= 44),
       copy: document.querySelector('#memories-title').textContent === 'THE MOMENTS.' &&
         !document.querySelector('.section-heading, .wall-footer, .letter-intro, .paper-top'),
-      readable: parseFloat(getComputedStyle(document.querySelector('#letter-body')).fontSize) >= 20
+      readable: parseFloat(getComputedStyle(document.querySelector('#letter-body')).fontSize) >= 20 &&
+        bounds('#letter-signature').bottom <= bounds('.letter-paper').bottom &&
+        document.querySelector('.letter-paper').scrollWidth === document.querySelector('.letter-paper').clientWidth
     };
   })()`);
   ok(`Appa ${width}×${height}: safe-area layout, touch targets, and legible trimmed letter`,

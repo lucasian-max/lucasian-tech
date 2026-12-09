@@ -119,15 +119,12 @@ export const memories = [
 });
 
 // Replace paragraphs with your letter. Each string becomes one paragraph.
-// Set draft to false when your real words are ready.
 export const letter = {
-  draft: true,
   salutation: "Dear Appa,",
   paragraphs: [
-    "This is where my letter to you will go.",
-    "A favourite memory. The little things I’m grateful for. A few words that are long overdue. There’s no perfect way to say it — just my own.",
-    "Your real birthday letter is coming soon. This page is keeping its place.",
+    "Thank you for always pushing me, despite how much it hurts you. I might not always appreciate it in the moment, but right now I understand why you do it and am eternally grateful for it. Despite me not always living up to your expectations, you keep the bar really high, and this time I will reach it.",
+    "I hope your upcoming trip to India allows you to recharge and focus on what matters to you.",
   ],
-  closing: "With love,",
-  signature: "Me",
+  closing: "Your loving son (most of the time),",
+  signature: "Mridul Vijay",
 };
