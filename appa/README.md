@@ -17,7 +17,7 @@ Open http://localhost:8124. There is no build step, package installation, analyt
 Edit **content.js** only:
 
 - `birthday`: date and display label.
-- `defaultPalette`: `paper` (original), `seiji` (celadon), `kohaku` (amber), or `shiso` (muted plum). Preview alternatives with `?palette=seiji`, `?palette=kohaku`, or `?palette=shiso`; the default stays unchanged until selected. These are light adaptations of [Ruben Hume's Japanese-inspired gradients](https://x.com/rubenhume/status/2127897375889076346), keeping the photos unfiltered.
+- `defaultPalette`: `seiji` (celadon, selected default), `paper` (original), `kohaku` (amber), or `shiso` (muted plum). Preview alternatives with `?palette=paper`, `?palette=kohaku`, or `?palette=shiso`. These are light adaptations of [Ruben Hume's Japanese-inspired gradients](https://x.com/rubenhume/status/2127897375889076346), keeping the photos unfiltered.
 - `memories`: one object per photo, with an image path, useful alt text, ISO date, visible date label, and caption. Replace the images in `assets/photos/`; change `sample` to `false` on real photos. The sample notice disappears once every photo is real. Keep dates marked as samples until verified.
 - `letter`: salutation, an array of paragraphs, closing, and signature. Set `draft` to `false` when the actual letter is in place.
 
