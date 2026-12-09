@@ -434,6 +434,9 @@ h2 {
   min-height: 44px;
   min-width: 44px;
 }
+.lightbox-close:focus-visible {
+  outline-offset: -4px;
+}
 .lightbox-close span {
   font-size: 25px;
   vertical-align: middle;

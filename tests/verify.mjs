@@ -350,10 +350,16 @@ for (const [width, height, top, right, bottom, left] of [[440, 956, 62, 0, 34, 0
   buttons[3].click();
   const widePhoto = await (${waitForPhoto})('hearted-04.webp');
   const compact = widePhoto.getBoundingClientRect().top - dialog.querySelector('.lightbox-toolbar').getBoundingClientRect().bottom <= 24;
+  const close = dialog.querySelector('.lightbox-close');
+  const ring = getComputedStyle(close);
+  const outlineWidth = parseFloat(ring.outlineWidth);
+  const outlineBottom = close.getBoundingClientRect().bottom + parseFloat(ring.outlineOffset) + outlineWidth;
+  const closeFocusClear = document.activeElement === close && close.matches(':focus-visible') &&
+    ring.outlineStyle === 'solid' && outlineWidth >= 2 && outlineBottom <= widePhoto.getBoundingClientRect().top;
   dialog.querySelector('.lightbox-close').click();
   const bounds = tile.getBoundingClientRect();
   return {
-    original, next, sharp, controlsFit, closed, focus, compact,
+    original, next, sharp, controlsFit, closed, focus, compact, closeFocusClear,
     fits: document.documentElement.scrollWidth === innerWidth && bounds.left >= 0 &&
       bounds.right <= innerWidth && bounds.bottom <= document.querySelector('.memories').getBoundingClientRect().bottom
   };
