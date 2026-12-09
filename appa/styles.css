@@ -269,6 +269,7 @@ h1 {
 }
 .replay {
   position: absolute;
+  z-index: 3;
   right: 2%;
   top: 9%;
   background: transparent;
