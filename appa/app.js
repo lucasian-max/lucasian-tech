@@ -1,8 +1,4 @@
-import { birthday, memories, letter } from "./content.js";
-
-document.querySelectorAll("[data-birthday]").forEach((node) => {
-  node.textContent = birthday.label;
-});
+import { memories, letter } from "./content.js";
 
 let letterIndex = 0;
 document.querySelectorAll("[data-split]").forEach((line) => {
@@ -45,10 +41,12 @@ memories.forEach((memory, index) => {
     `Look closer: ${memory.alt}, ${memory.dateLabel}`,
   );
   const img = document.createElement("img");
-  img.src = memory.thumb;
   img.alt = memory.alt;
   img.loading = "lazy";
   img.decoding = "async";
+  img.sizes = "auto, (max-width: 760px) 31vw, 19vw";
+  img.srcset = memory.srcset;
+  img.src = memory.thumb;
   img.style.objectPosition = memory.position ?? "center";
   button.append(img);
   button.addEventListener("click", () => openPhoto(index));

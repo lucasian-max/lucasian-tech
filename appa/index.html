@@ -2,7 +2,7 @@
 <html lang="en" data-palette="seiji">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#e7e9cf" />
     <script>
       const palette = new URLSearchParams(location.search).get("palette");
@@ -81,43 +81,17 @@
       </section>
 
       <section class="memories" id="memories" aria-labelledby="memories-title">
-        <div class="wall-scene">
-          <div class="section-heading">
-            <div>
-              <span class="eyebrow">01 / THE MEMORIES</span>
-              <h2 id="memories-title">
-                The days.<br /><em>The little things.</em>
-              </h2>
-            </div>
-            <p>A few moments worth<br />holding on to.</p>
-          </div>
-          <div class="photo-wall" id="photo-wall"></div>
-          <div class="wall-footer">
-            <span>EVERY PICTURE, A LITTLE STORY.</span
-            ><span
-              >TAKE YOUR TIME. <span aria-hidden="true">↗</span> TAP TO LOOK
-              CLOSER.</span
-            >
-          </div>
-        </div>
+        <h2 id="memories-title">THE MOMENTS.</h2>
+        <div class="photo-wall" id="photo-wall"></div>
       </section>
 
       <section
         class="letter-section"
         id="letter"
-        aria-labelledby="letter-title"
+        aria-labelledby="salutation"
       >
-        <div class="letter-intro">
-          <span class="eyebrow">02 / THE LETTER</span>
-          <h2 id="letter-title">And now,<br /><em>just us.</em></h2>
-          <span class="letter-star" aria-hidden="true">✳</span>
-          <p>Some things are better<br />said in a letter.</p>
-        </div>
         <article class="letter-paper" aria-label="A letter for Appa">
-          <div class="paper-top">
-            <span>A NOTE FOR YOU</span><span data-birthday>10 DECEMBER</span>
-          </div>
-          <h3 id="salutation">Dear Appa,</h3>
+          <h2 id="salutation">Dear Appa,</h2>
           <div id="letter-body"></div>
           <div class="letter-signoff">
             <span id="letter-closing">With love,</span

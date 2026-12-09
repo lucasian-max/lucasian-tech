@@ -30,6 +30,10 @@
   --font: Arial, Helvetica, sans-serif;
   --wine: #5a292c;
   --page-gutter: 4.2vw;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
 }
 /* Light adaptations of Ruben Hume's Seiji, Kohaku, and Shiso references. */
 :root[data-palette="seiji"] {
@@ -121,7 +125,7 @@ a {
 }
 .skip-link {
   position: fixed;
-  left: 20px;
+  left: max(20px, var(--safe-left));
   top: -100px;
   background: var(--text);
   color: var(--bg);
@@ -129,14 +133,15 @@ a {
   z-index: 30;
 }
 .skip-link:focus {
-  top: 20px;
+  top: max(20px, var(--safe-top));
 }
 .hero {
   min-height: 100svh;
   background: var(--hero-background, transparent);
   display: flex;
   flex-direction: column;
-  padding: 24px var(--page-gutter) 22px;
+  padding: max(24px, var(--safe-top)) max(var(--page-gutter), var(--safe-right))
+    max(22px, var(--safe-bottom)) max(var(--page-gutter), var(--safe-left));
   overflow: hidden;
   position: relative;
 }
@@ -273,6 +278,8 @@ h1 {
   font-size: 10px;
   border-bottom: 1px solid var(--border);
   padding: 6px 0;
+  min-height: 44px;
+  min-width: 44px;
 }
 .replay span {
   font-size: 16px;
@@ -290,6 +297,7 @@ h1 {
   display: flex;
   align-items: center;
   gap: 20px;
+  min-height: 44px;
 }
 .scroll-cue span {
   font-size: 25px;
@@ -299,12 +307,6 @@ h1 {
 .scroll-cue:hover span {
   transform: translateY(4px);
 }
-.eyebrow {
-  font-size: 9px;
-  letter-spacing: 1.2px;
-  display: block;
-  margin-bottom: 20px;
-}
 h2 {
   font-family: Instrument, Georgia, serif;
   font-weight: 400;
@@ -312,67 +314,26 @@ h2 {
   letter-spacing: -0.035em;
   line-height: 0.88;
 }
-h2 em {
-  font-weight: 400;
-}
 .letter-section {
   background: var(--wine);
   color: var(--bg);
-  padding: 110px var(--page-gutter) 120px;
-  display: grid;
-  grid-template-columns: 0.8fr 1.2fr;
-  gap: 8vw;
-  position: relative;
-}
-.letter-intro {
-  padding-top: 20px;
-  position: relative;
-}
-.letter-intro h2 {
-  font-size: clamp(64px, 7vw, 110px);
-  line-height: 0.9;
-}
-.letter-intro p {
-  font:
-    italic 25px/1.1 Instrument,
-    Georgia,
-    serif;
-  margin-top: 34px;
-  color: #ddc9bb;
-}
-.letter-star {
-  display: block;
-  font:
-    120px/1 Georgia,
-    serif;
-  margin-top: 60px;
-  color: #e6b77f;
-  transform: rotate(-12deg);
-  width: min-content;
+  padding: clamp(45px, 8vw, 110px) max(var(--page-gutter), var(--safe-right))
+    clamp(50px, 8vw, 120px) max(var(--page-gutter), var(--safe-left));
 }
 .letter-paper {
   background: var(--surface);
   color: var(--text);
-  padding: 38px 45px 60px;
+  padding: clamp(24px, 6vw, 64px) clamp(21px, 6vw, 70px) clamp(48px, 7vw, 78px);
   position: relative;
-  transform: rotate(1.2deg);
-  min-height: 640px;
+  max-width: 760px;
+  margin-inline: auto;
 }
-.paper-top {
-  display: flex;
-  justify-content: space-between;
-  font-size: 8px;
-  letter-spacing: 1px;
-  color: var(--text-muted);
-  border-bottom: 1px solid var(--border);
-  padding-bottom: 24px;
-}
-.letter-paper h3 {
+.letter-paper h2 {
   font:
-    italic 46px/1 Instrument,
+    italic clamp(40px, 6vw, 54px)/1 Instrument,
     Georgia,
     serif;
-  margin: 44px 0 30px;
+  margin: 0 0 30px;
   letter-spacing: -1px;
 }
 #letter-body {
@@ -418,12 +379,18 @@ h2 em {
     serif;
 }
 .site-footer {
-  padding: 32px var(--page-gutter);
+  padding: 32px max(var(--page-gutter), var(--safe-right))
+    max(32px, var(--safe-bottom)) max(var(--page-gutter), var(--safe-left));
   display: flex;
   align-items: center;
   justify-content: space-between;
   font-size: 10px;
   gap: 20px;
+}
+.site-footer > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 .site-footer > a:hover {
   text-decoration: underline;
@@ -443,15 +410,18 @@ h2 em {
     serif;
 }
 .lightbox {
-  width: min(1100px, 96vw);
-  height: min(850px, 94svh);
-  max-height: 94svh;
-  max-width: 96vw;
+  inset: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+  width: min(1100px, calc(96vw - var(--safe-left) - var(--safe-right)));
+  height: min(850px, calc(94dvh - var(--safe-top) - var(--safe-bottom)));
   border: 0;
   padding: 22px 30px;
   background: var(--bg);
   color: var(--text);
   overflow: auto;
+}
+.lightbox[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
 }
 .lightbox::backdrop {
   background: #211a17e8;
@@ -469,6 +439,8 @@ h2 em {
 .lightbox button {
   background: transparent;
   padding: 10px;
+  min-height: 44px;
+  min-width: 44px;
 }
 .lightbox-close span {
   font-size: 25px;
@@ -476,8 +448,7 @@ h2 em {
   margin-left: 20px;
 }
 .lightbox figure {
-  height: calc(100% - 100px);
-  min-height: 140px;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -508,34 +479,17 @@ h2 em {
 }
 
 .memories {
-  padding: 38px 2.5vw 24px;
+  padding: 38px max(2.5vw, var(--safe-right)) 38px max(2.5vw, var(--safe-left));
   scroll-margin-top: 0;
   background: var(--wall-background, #e9e2d4);
   overflow: clip;
-}
-.section-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 1.7vw;
-}
-.section-heading > p {
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--text-muted);
-  padding-right: 0;
-  margin-bottom: 5px;
-  font:
-    italic 22px/1 Instrument,
-    Georgia,
-    serif;
 }
 .photo-wall {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   grid-auto-rows: clamp(160px, 17vw, 320px);
   gap: 16px 14px;
-  margin: 26px 0;
+  margin-top: 26px;
 }
 .memory {
   display: flex;
@@ -591,41 +545,10 @@ h2 em {
   margin-top: 5px;
   font: 11px/1.2 monospace;
 }
-.wall-footer {
-  display: flex;
-  justify-content: space-between;
-  border-top: 1px solid var(--border);
-  padding-top: 17px;
-  font-size: 8px;
-  letter-spacing: 1px;
-  margin-top: 0;
-  padding: 12px 1.7vw 0;
-}
-.wall-footer span span {
-  font-size: 14px;
-  margin: 0 5px;
-}
-.section-heading h2 {
-  font-size: clamp(40px, 4vw, 64px);
-  line-height: 0.9;
-}
-.section-heading h2 br {
-  display: none;
-}
-.section-heading h2 em {
-  margin-left: 0.14em;
-}
-.section-heading .eyebrow {
-  margin-bottom: 12px;
-}
 
 @media (min-width: 1600px) {
   .hero-stage {
     min-height: 720px;
-  }
-  .letter-section {
-    padding-left: 10vw;
-    padding-right: 10vw;
   }
 }
 
@@ -645,9 +568,6 @@ h2 em {
   .hero-name {
     font-size: 15svh;
   }
-  .eyebrow {
-    margin-bottom: 14px;
-  }
 }
 
 @media (max-width: 760px) {
@@ -655,7 +575,8 @@ h2 em {
     --page-gutter: 6vw;
   }
   .hero {
-    padding-top: 20px;
+    min-height: 100dvh;
+    padding-top: max(20px, var(--safe-top));
   }
   .hero-stage {
     min-height: 480px;
@@ -690,57 +611,15 @@ h2 em {
   .replay {
     right: 0;
     top: 10%;
-    font-size: 9px;
+    font-size: 11px;
   }
   .hero-bottomline {
-    font-size: 7px;
+    font-size: 10px;
     letter-spacing: 0.6px;
     gap: 10px;
   }
   .scroll-cue {
     gap: 15px;
-  }
-  .eyebrow {
-    font-size: 8px;
-    margin-bottom: 20px;
-  }
-  .letter-section {
-    grid-template-columns: 1fr;
-    gap: 45px;
-    padding-top: 65px;
-    padding-bottom: 70px;
-  }
-  .letter-intro {
-    padding: 0;
-  }
-  .letter-intro h2 {
-    font-size: 76px;
-  }
-  .letter-intro p {
-    font-size: 22px;
-    margin-top: 20px;
-  }
-  .letter-star {
-    position: absolute;
-    right: 7%;
-    top: 45px;
-    margin: 0;
-    font-size: 88px;
-  }
-  .letter-paper {
-    padding: 28px 27px 45px;
-    min-height: 590px;
-    transform: rotate(0.6deg);
-  }
-  .letter-paper h3 {
-    font-size: 42px;
-    margin: 35px 0 25px;
-  }
-  #letter-body {
-    font-size: 23px;
-  }
-  .paper-top {
-    font-size: 7px;
   }
   .paper-flower {
     font-size: 44px;
@@ -750,7 +629,7 @@ h2 em {
   .site-footer {
     flex-wrap: wrap;
     padding-top: 26px;
-    padding-bottom: 26px;
+    padding-bottom: max(26px, var(--safe-bottom));
     font-size: 9px;
   }
   .site-footer > span:last-child {
@@ -765,7 +644,6 @@ h2 em {
   }
   .lightbox {
     padding: 12px 14px;
-    height: 80svh;
   }
   .lightbox figcaption {
     font-size: 20px;
@@ -779,51 +657,20 @@ h2 em {
   .hero-stage {
     min-height: 430px;
   }
-  .letter-paper {
-    padding: 24px 21px 40px;
-  }
-}
-
-@media (min-width: 761px) and (max-height: 760px) {
-  .section-heading h2 {
-    font-size: 43px;
-  }
-  .section-heading > p {
-    font-size: 19px;
-  }
 }
 
 @media (max-width: 760px) {
   .memories {
-    padding: 45px 4vw 40px;
+    padding: 38px max(4vw, var(--safe-right)) 40px max(4vw, var(--safe-left));
   }
-  .section-heading {
-    padding: 0 2vw;
-  }
-  .section-heading h2 {
-    font-size: 42px;
-    max-width: 240px;
-  }
-  .section-heading h2 br {
-    display: block;
-  }
-  .section-heading h2 em {
-    margin-left: 0;
-  }
-  .section-heading > p {
-    font-size: 17px;
-    max-width: 100px;
-    padding-top: 15px;
+  #memories-title {
+    font-size: clamp(31px, 9.5vw, 48px);
   }
   .photo-wall {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     grid-auto-rows: clamp(105px, 29vw, 175px);
     gap: 14px 8px;
     margin-top: 20px;
-  }
-  .wall-footer {
-    margin-top: 15px;
-    padding: 15px 2vw 0;
   }
   .photo-button::after {
     display: none;
@@ -832,7 +679,7 @@ h2 em {
 
 /* Keep the complete greeting and scroll cue visible on short landscape screens. */
 @media (max-height: 600px) and (min-aspect-ratio: 4/3) {
-  .hero { height: 100svh; min-height: 0; padding-top: 12px; padding-bottom: 12px; }
+  .hero { height: 100dvh; min-height: 0; padding-top: max(12px, var(--safe-top)); padding-bottom: max(12px, var(--safe-bottom)); }
   .hero-stage { min-height: 0; padding: 20px 0 26px; }
   .happy { font-size: min(23svh, 20vw); }
   .birthday { font-size: min(18svh, 15vw); margin-top: 14px; }
@@ -849,8 +696,7 @@ h2 em {
   .animate .letter-face {
     animation: none;
   }
-  .hero-name,
-  .letter-paper {
+  .hero-name {
     transform: none;
   }
   .photo-button img,

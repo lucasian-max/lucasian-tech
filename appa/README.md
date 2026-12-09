@@ -16,8 +16,7 @@ Open http://localhost:8124. There is no build step, package installation, analyt
 
 Edit **content.js**:
 
-- `birthday`: date and display label.
-- `memories`: one object per photo, with a filename stem, useful alt text, ISO date, and visible date label. Each stem references a full-size `.webp` and a smaller `-thumb.webp` in `assets/photos/`.
+- `memories`: one object per photo, with a filename stem, widths in pixels (thumbnail first, then full size), useful alt text, ISO date, and visible date label. Each stem references a full-size `.webp` and a smaller `-thumb.webp` in `assets/photos/`.
 - `letter`: salutation, an array of paragraphs, closing, and signature. Set `draft` to `false` when the actual letter is in place.
 
 The wall shows each photo once with its date only. It scrolls naturally from the greeting to the letter on all screen sizes. Clicking any tile opens the corresponding full-size photo and its date in a native dialog; previous/next and arrow keys navigate the album. Escape closes the dialog and returns focus to the tile.
